@@ -119,6 +119,33 @@ pipenv-add-package:
 pipenv-version:
 	@pipenv --version | awk '{print $$3}'
 
+TOOLS := "$(TOOLS) pipenv-pure-python"
+.PHONY: pipenv-pure-python-tooling pipenv-pure-python-import pipenv-pure-python-clean-cache pipenv-pure-python-clean-venv pipenv-pure-python-clean-lock pipenv-pure-python-lock pipenv-pure-python-install pipenv-pure-python-add-package pipenv-pure-python-version
+# Same as pipenv, but the committed Pipfile sets `[pipenv] resolver_backend =
+# "pure-python"`, pipenv's in-tree resolver
+# (https://pipenv.pypa.io/en/latest/resolver_backends.html#the-pure-python-backend).
+# Installation still goes through pip.
+pipenv-pure-python-tooling:
+	pip install --user pipenv
+pipenv-pure-python-import:
+	cd pipenv-pure-python; pipenv install -r ../requirements.txt
+pipenv-pure-python-clean-cache: pip-clean
+	rm -rf ~/.cache/pipenv
+pipenv-pure-python-clean-venv:
+	cd pipenv-pure-python; rm -rf $$(pipenv --venv || echo "./does-not-exist")
+pipenv-pure-python-clean-lock:
+	rm -f pipenv-pure-python/Pipfile.lock
+pipenv-pure-python-lock:
+	cd pipenv-pure-python; pipenv lock
+pipenv-pure-python-install:
+	cd pipenv-pure-python; pipenv sync
+pipenv-pure-python-update:
+	cd pipenv-pure-python; pipenv update
+pipenv-pure-python-add-package:
+	cd pipenv-pure-python; pipenv install $(PACKAGE)
+pipenv-pure-python-version:
+	@pipenv --version | awk '{print $$3}'
+
 
 TOOLS := "$(TOOLS) pip-tools"
 .PHONY: pip-tools-tooling pip-tools-import pip-tools-clean-cache pip-tools-clean-venv pip-tools-clean-lock pip-tools-lock pip-tools-install pip-tools-add-package pip-tools-version
